@@ -5,8 +5,8 @@ type Flashcard = {
 }
 
 let cards: Flashcard[] = [
-    { question: "Cosa sono le liste?", answer: "Le liste sono degli oggetti" },
-    { question: "Chi è Madonna?", answer: "La regina del pop" }
+    { question: "Quando una relazione R è riflessiva?", answer: "Quando per ogni a in A vale (a,a) ∈ R." },
+    { question: "Quando una relazione R è simmetrica?", answer: "Quando, se (a,b) ∈ R, allora anche (b,a) ∈ R." }
 ];
 let indexCurrentCard: number = 0;
 let isFlipped: boolean = false;
@@ -25,11 +25,75 @@ const add = document.getElementById("add") as HTMLButtonElement;
 
 function showCard() {
     //recupera la carta corrente della lista. usando l'indice
-    let actualCard: Flashcard;
-    for (let index in cards) {
-        actualCard = cards[index];
+    let actualCard: Flashcard = cards[indexCurrentCard];
+    counter.textContent = `card ${indexCurrentCard + 1} of ${cards.length}`;
+    let textToShow: string = "";
+    if (!isFlipped) {
+        textToShow = actualCard.question;
+        cardtext.textContent = `${textToShow} `;
     }
-    indexCurrentCard++;
+    else {
+        textToShow = actualCard.answer;
+        cardtext.textContent = `${textToShow}`;
+    }
 
 }
-console.log(showCard());
+next.addEventListener("click", () => {
+    if (indexCurrentCard === cards.length - 1) {
+        indexCurrentCard = 0;
+        isFlipped = false;
+        showCard();
+    } else {
+        indexCurrentCard++;
+        isFlipped = false;
+        showCard();
+    }
+
+
+})
+prev.addEventListener("click", () => {
+    if (indexCurrentCard > 0) {
+        indexCurrentCard--;
+        isFlipped = false;
+        showCard();
+
+    }
+
+})
+
+flip.addEventListener("click", () => {
+    isFlipped = !isFlipped;
+    showCard();
+})
+add.addEventListener("click", () => {
+    let q: string = questionInput.value.trim();
+    let a: string = answerInput.value.trim();
+    if (q === "" || a === "") {
+        return;
+    }
+    let newCard: Flashcard = { question: q, answer: a };
+    cards.push(newCard);
+    questionInput.value = "";
+    answerInput.value = "";
+    showCard();
+    saveCards();
+
+})
+
+function saveCards() {
+    localStorage.setItem("flashcards", JSON.stringify(cards));
+}
+function loadCards(): Flashcard[] {
+    const saved = localStorage.getItem("flashcards");
+    if (saved === null) {
+        return [];
+    }
+    try {
+        return JSON.parse(saved) as Flashcard[];
+    } catch {
+        return [];
+    }
+}
+
+const moreCards: Flashcard[] = loadCards();
+showCard();
